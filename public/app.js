@@ -3,6 +3,7 @@
   'use strict';
   const P = window.NaapParser;
   const $ = s => document.querySelector(s);
+  const ANDROID = /Android/i.test(navigator.userAgent || '');
 
   // ---------- Storage (stays on the tailor's phone) ----------
   const store = {
@@ -46,7 +47,8 @@
       if (v) u.voice = v;
       u.onend = res; u.onerror = res;
       speechSynthesis.speak(u);
-      setTimeout(res, 12000);
+      // Some phones never fire onend; never block listening longer than the sentence needs
+      setTimeout(res, Math.min(9000, 1200 + text.length * 75));
     });
   }
   function playBase64(b64) {
@@ -71,18 +73,28 @@
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { setStatus('Is browser mein awaaz nahi chalegi. Chrome kholiye, ya neeche likh kar dekhiye.'); return; }
     recog = new SR();
-    recog.lang = 'hi-IN'; recog.continuous = true; recog.interimResults = true; recog.maxAlternatives = 3;
+    // Android Chrome repeats results in continuous mode, so there we listen one phrase at a time and restart.
+    recog.lang = 'hi-IN'; recog.continuous = !ANDROID; recog.interimResults = true; recog.maxAlternatives = 1;
     recog.onresult = e => {
       let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
-        if (r.isFinal) handleUtterance(r[0].transcript);
+        if (r.isFinal) finalHeard(r[0].transcript);
         else interim += r[0].transcript;
       }
       if (interim) $('#heard').textContent = interim;
     };
-    recog.onerror = e => { if (e.error === 'not-allowed') setStatus('Mic band hai. Chrome settings mein mic allow karein.'); };
-    recog.onend = () => { if (S.listening && !S.paused && !speaking) try { recog.start(); } catch {} };
+    recog.onerror = e => {
+      const msg = {
+        'not-allowed': 'Mic ki permission band hai. Address bar ke taale (lock) par tap karke mic allow karein.',
+        'service-not-allowed': 'Is browser mein awaaz pehchanna band hai. Google Chrome mein kholiye.',
+        'audio-capture': 'Mic nahi mila. Earphone ya mic jodkar phir koshish karein.',
+        'network': 'Awaaz pehchanne ke liye internet chahiye. Network check karein.',
+        'language-not-supported': 'Is browser mein Hindi awaaz nahi chalti. Google Chrome mein kholiye.'
+      }[e.error];
+      if (msg) { setStatus(msg); if (e.error !== 'network') { S.listening = false; setMicUI(); } }
+    };
+    recog.onend = () => { if (S.listening && !S.paused && !speaking) setTimeout(() => { if (S.listening && !S.paused && !speaking) try { recog.start(); } catch {} }, 250); };
     try { recog.start(); } catch {}
   }
   function stopListening() {
@@ -92,7 +104,17 @@
     if (vadStop) vadStop();
   }
   function pauseRecognition() { if (recog) try { recog.abort(); } catch {} }
-  function resumeRecognition() { if (S.listening && !S.paused && recog) try { recog.start(); } catch {} }
+  function resumeRecognition() { if (S.listening && !S.paused && recog) setTimeout(() => { try { recog.start(); } catch {} }, 200); }
+
+  // Chrome can deliver the same final phrase twice; ignore an exact repeat within 2.5 s
+  let lastFinal = '', lastFinalAt = 0;
+  function finalHeard(text) {
+    const t = (text || '').trim();
+    if (!t) return;
+    if (t === lastFinal && Date.now() - lastFinalAt < 2500) return;
+    lastFinal = t; lastFinalAt = Date.now();
+    handleUtterance(t);
+  }
 
   async function startSarvamLoop() {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -212,10 +234,10 @@
   async function handleUtterance(text) {
     text = (text || '').trim();
     if (!text || speaking) return;
-    $('#heard').textContent = text;
     clearTimeout(S.silenceTimer);
     const r = P.parse(text, { expecting: S.mode === 'phone' ? 'phone' : null });
     const cmd = r.command;
+    showUnderstood(text, r);
 
     if (cmd && cmd.name === 'pause') { S.paused = true; return setStatus('Ruk gayi. "Chalo" boliye.'); }
     if (cmd && cmd.name === 'resume') { S.paused = false; return setStatus('Chal rahi hoon.'); }
@@ -244,7 +266,17 @@
       render();
       return say(`${o.customer} जी को बता रही हूँ। बटन दबाइए।`, `${o.customer} ji ko bata rahi hoon.`);
     }
-    if (!S.order) return say('पहले "नया ऑर्डर, नाम, ब्लाउज़" बोलिए।', 'Pehle "Naya order, naam, blouse" boliye.');
+    if (!S.order) {
+      // Measurements without an order: start one instead of ignoring her
+      if (!r.measurements.length) return say('पहले "नया ऑर्डर, नाम, ब्लाउज़" बोलिए।', 'Pehle "Naya order, naam, blouse" boliye.');
+      newOrder('Grahak');
+      S.mode = 'measure';
+    }
+    // The phone number is optional: measurements or "nahi / baad mein" move straight to measuring
+    if ((S.mode === 'phone' || S.mode === 'phoneConfirm') && (r.measurements.length || (S.mode === 'phone' && !r.phone && cmd && cmd.name === 'no') || /\b(baad|skip|later)\b/.test(r.tokens.join(' ')))) {
+      S.mode = 'measure';
+      if (!r.measurements.length) { render(); return say('ठीक है, नाप बोलिए।', 'Theek hai, naap boliye.'); }
+    }
 
     if (cmd && (cmd.name === 'wrong' || cmd.name === 'undo') && S.lastField) {
       const f = S.lastField; delete S.order.measurements[f]; render();
@@ -361,6 +393,18 @@
         : { show: `"${last ? last.customer : 'Sunita'} ji ka purana naap nikalo, kamar ek inch badhao"`, say: `${last ? last.customer : 'Sunita'} ji ka purana naap nikalo, kamar ek inch badhao` };
       default: return { show: '"Naya order, Sunita ji, blouse"', say: 'Naya order, Sunita ji, blouse' };
     }
+  }
+  // Shows what Naap understood from the last phrase, so a miss is visible instead of silent
+  function showUnderstood(text, r) {
+    const bits = [];
+    if (r.command) bits.push({ newOrder: 'Naya order', send: 'Bhejo', done: 'Ho gaya', yes: 'Haan', no: 'Nahi', ready: 'Taiyaar', repeat: 'Purana naap', wrong: 'Galat', repeatPrompt: 'Dobara', pause: 'Ruko', resume: 'Chalo', undo: 'Wapas' }[r.command.name] || r.command.name);
+    r.measurements.forEach(m => bits.push(`${P.FIELD_LABEL[m.field]} ${m.value}`));
+    if (r.phone) bits.push('Number ' + r.phone);
+    if (r.design.length) bits.push(r.design.join(', '));
+    if (r.money.advance !== undefined) bits.push('Advance ₹' + r.money.advance);
+    if (r.delivery) bits.push('Delivery ' + fmtDate(r.delivery));
+    if (!bits.length && r.bareNumber !== null) bits.push(String(r.bareNumber));
+    $('#heard').innerHTML = esc(text) + `<small class="parsed ${bits.length ? 'ok' : 'miss'}">${bits.length ? '✓ ' + esc(bits.join(' · ')) : '✗ Samajh nahi aaya. Hint dekhiye.'}</small>`;
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
   function flash(field) {

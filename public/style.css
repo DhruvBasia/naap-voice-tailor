@@ -55,6 +55,8 @@ section { min-width: 0; }
 .bubble.app p { font: 600 1.2rem/1.35 var(--display); }
 .bubble.you { background: var(--card); border: 1px solid var(--line); border-bottom-right-radius: 4px; justify-self: end; text-align: right; }
 .bubble.you p { color: var(--ink-2); }
+.parsed { display: block; margin-top: 4px; font-size: .82rem; font-weight: 600; }
+.parsed.ok { color: var(--good); } .parsed.miss { color: var(--warn); }
 .hint { justify-self: stretch; display: flex; align-items: center; gap: 10px; text-align: left; border: 1.5px dashed var(--chalk); background: var(--chalk-soft); color: var(--chalk); border-radius: 12px; padding: 9px 12px; }
 .hint span { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
 .hint b { font-weight: 600; color: var(--ink); }

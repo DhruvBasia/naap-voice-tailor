@@ -31,8 +31,22 @@
     'कल': 'kal', 'परसों': 'parson',
     'डीप': 'deep', 'डोरी': 'dori', 'पाइपिंग': 'piping', 'लाइनिंग': 'lining', 'मैरून': 'maroon', 'कस्टमर': 'customer', 'दुकान': 'dukaan',
     'पैडिंग': 'padding', 'हुक': 'hooks', 'वाला': 'wala', 'वाली': 'wala', 'यू': 'u', 'वी': 'v', 'बोट': 'boat', 'स्क्वायर': 'square',
-    'लाल': 'laal', 'सुनहरा': 'golden', 'गोल्डन': 'golden', 'काला': 'kaala', 'हरा': 'hara', 'नीला': 'neela', 'गुलाबी': 'gulabi'
+    'लाल': 'laal', 'सुनहरा': 'golden', 'गोल्डन': 'golden', 'काला': 'kaala', 'हरा': 'hara', 'नीला': 'neela', 'गुलाबी': 'gulabi',
+    // Spellings Chrome's hi-IN recogniser produces for English and trade words
+    'नए': 'naya', 'नये': 'naya', 'न्यू': 'new', 'ऑडर': 'order', 'आडर': 'order', 'ऑर्डर्स': 'order', 'शुरू': 'shuru', 'चालू': 'shuru',
+    'आर्म': 'arm', 'होल': 'hole', 'आर्महोल्स': 'armhole', 'राउंड': 'round', 'फ्रंट': 'front', 'बैक': 'back', 'नेक': 'neck', 'स्लीव्स': 'sleeve',
+    'चेस्ट्स': 'chest', 'बस्ट': 'bust', 'वेस्ट्स': 'waist', 'शोल्डर्स': 'shoulder', 'कंधे': 'kandha', 'लेंग्थ': 'length', 'लंबाई़': 'lambai',
+    'एडवान्स': 'advance', 'एडवांस्ड': 'advance', 'डिलिवरी': 'delivery', 'ग्राहक': 'grahak', 'खत्म': 'khatam', 'बाद': 'baad', 'में': 'mein',
+    'और': 'aur', 'प्लीज़': 'please', 'इंचेस': 'inch', 'इंचेज': 'inch', 'पॉइंट': 'point', 'दशमलव': 'point', 'हाफ': 'half', 'तैयाऱ': 'taiyaar', 'रेडी': 'ready'
   };
+
+  // Chrome writes nukta letters two ways (ज़ as one code point or ज + ़) and mixes chandrabindu/anusvara.
+  // Fold both sides to one form so "साढ़े", "ब्लाउज़", "बढ़ाओ" always match.
+  function canon(s) { return String(s).normalize('NFC').replace(/़/g, '').replace(/ँ/g, 'ं'); }
+  const DEVN = {}; Object.keys(DEV_NUMBERS).forEach(k => { DEVN[canon(k)] = DEV_NUMBERS[k]; });
+  const DEVW = {}; Object.keys(DEV_WORDS).forEach(k => { DEVW[canon(k)] = DEV_WORDS[k]; });
+  // Words that sit between a field name and its number ("peeche ka gala", "chest 34 inch") and carry no meaning for measurements
+  const FILLER = new Set(['ka', 'ki', 'ke', 'ji', 'hai', 'inch', 'inches', 'aur', 'and', 'please', 'the', 'is', 'wala', 'wali', 'mein', 'h']);
 
   // ---------- Roman Hindi number words ----------
   const ROMAN_NUMBERS = {};
@@ -87,6 +101,7 @@
   };
   // Multi-word aliases first; order matters
   const MULTI_ALIASES = [
+    [['arm', 'hole'], 'armhole'], [['baju', 'round'], 'sleeveRound'],
     [['baju', 'gol'], 'sleeveRound'], [['sleeve', 'round'], 'sleeveRound'],
     [['gala', 'aage'], 'neckFront'], [['aage', 'gala'], 'neckFront'], [['front', 'neck'], 'neckFront'], [['gala', 'front'], 'neckFront'],
     [['gala', 'peeche'], 'neckBack'], [['peeche', 'gala'], 'neckBack'], [['back', 'neck'], 'neckBack'], [['gala', 'back'], 'neckBack']
@@ -114,15 +129,17 @@
 
   // ---------- Normalise ----------
   function normalize(text) {
-    let s = String(text || '');
+    let s = canon(String(text || ''));
     s = s.replace(/[०-९]/g, d => DEV_DIGITS[d]);
+    s = s.replace(/(\d),(\d{3})/g, '$1$2');                    // "1,500" -> "1500"
+    s = s.replace(/(\d+)\s*(?:point|पॉइंट|दशमलव)\s*(\d)/gi, '$1.$2'); // "31 point 5"
     s = s.replace(/[।॥,!?;:"'()]/g, ' ');           // danda and punctuation
     s = s.replace(/(\d)\.(\d)/g, '$1․$2');                // protect decimals
     s = s.replace(/\./g, ' ').replace(/․/g, '.');
     s = s.replace(/(\d)(?=[^\d\s.])/g, '$1 ').replace(/([^\d\s.])(?=\d)/g, '$1 '); // split "chest34"
     const tokens = s.toLowerCase().split(/\s+/).filter(Boolean).map(t => {
-      if (DEV_NUMBERS[t] !== undefined) return String(DEV_NUMBERS[t]);
-      if (DEV_WORDS[t]) return DEV_WORDS[t];
+      if (DEVN[t] !== undefined) return String(DEVN[t]);
+      if (DEVW[t]) return DEVW[t];
       return t;
     });
     return tokens;
@@ -185,7 +202,8 @@
     return null;
   }
 
-  function extractMeasurements(tokens) {
+  function extractMeasurements(allTokens) {
+    const tokens = allTokens.filter(t => !FILLER.has(t));
     const found = [];
     let pendingField = null;
     let i = 0;
@@ -289,8 +307,18 @@
   // ---------- Commands ----------
   function detectCommand(tokens, raw) {
     const s = ' ' + tokens.join(' ') + ' ';
-    const m = s.match(/ naya order (.+?) (ji )?blouse /) || s.match(/ naya order (.+?) ji /) || s.match(/ new order (.+?) blouse /);
-    if (m) return { name: 'newOrder', customer: titleCase(rawName(raw, m[1])) };
+    // "naya order Sunita ji blouse", "new order Sunita", "नए ऑर्डर सुनीता", "order shuru karo"
+    const start = tokens.findIndex((t, i) => (t === 'order' && ['naya', 'new', 'nayi', 'nai'].includes(tokens[i - 1])) || (t === 'order' && tokens[i + 1] === 'shuru'));
+    if (start >= 0) {
+      const STOP = new Set(['ji', 'blouse', 'ka', 'ki', 'ke', 'shuru', 'karo', 'kariye', 'hai', 'order']);
+      const nameParts = [];
+      for (let i = start + 1; i < tokens.length && nameParts.length < 2; i++) {
+        if (STOP.has(tokens[i])) { if (nameParts.length) break; continue; }
+        if (/^\d/.test(tokens[i])) break;
+        nameParts.push(tokens[i]);
+      }
+      return { name: 'newOrder', customer: titleCase(nameParts.join(' ')) || 'Grahak' };
+    }
     const ready = s.match(/ order (\S+) (taiyaar|tayyar|ready) /);
     if (ready) {
       const n = numberAt(ready[1].split(' '), 0);

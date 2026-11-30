@@ -73,6 +73,28 @@ test('delivery weekday is the next one', () => {
   assert.strictEqual(d.getMonth(), 11);
 });
 
+test('Chrome hi-IN transcripts: both nukta forms match', () => {
+  const decomposed = 'कमर साढ़े 31';   // ढ + nukta, as Chrome often writes it
+  const precomposed = 'कमर साढ़े 31';         // ढ़ as one code point
+  assert.deepStrictEqual(measure(decomposed), { waist: 31.5 });
+  assert.deepStrictEqual(measure(precomposed), { waist: 31.5 });
+  assert.strictEqual(P.parse('नया ऑर्डर सुनीता जी ब्लाउज़').command.name, 'newOrder');
+  assert.strictEqual(P.parse('नया ऑर्डर सुनीता जी ब्लाउज़').command.customer, 'सुनीता');
+});
+
+test('Chrome hi-IN transcripts: real-world phrasing', () => {
+  assert.deepStrictEqual(measure('चेस्ट 34 कमर साढ़े 31 शोल्डर 14'), { chest: 34, waist: 31.5, shoulder: 14 });
+  assert.deepStrictEqual(measure('आर्म होल 15'), { armhole: 15 });
+  assert.deepStrictEqual(measure('पीछे का गला 9'), { neckBack: 9 });
+  assert.deepStrictEqual(measure('चेस्ट 34 इंच'), { chest: 34 });
+  assert.deepStrictEqual(measure('कमर 31 point 5'), { waist: 31.5 });
+  assert.deepStrictEqual(measure('बाजू गोल 12'), { sleeveRound: 12 });
+  assert.strictEqual(P.parse('नए ऑर्डर सुनीता').command.name, 'newOrder');
+  assert.strictEqual(P.parse('new order').command.customer, 'Grahak');
+  assert.strictEqual(P.parse('हो गया').command.name, 'done');
+  assert.strictEqual(P.parse('ठीक है भेज दो').command.name, 'send');
+});
+
 test('a bare number answers the asked field', () => {
   assert.strictEqual(P.parse('pandrah').bareNumber, 15);
   assert.strictEqual(P.parse('haan, chaudah').bareNumber, 14);
