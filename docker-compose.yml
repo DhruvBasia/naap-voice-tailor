@@ -1,0 +1,12 @@
+services:
+  naap:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. Without a key the app uses Chrome's built-in Hindi speech.
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_STT_MODEL: ${SARVAM_STT_MODEL:-saaras:v4}
+      SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-bulbul:v4-flash}
+      SARVAM_TTS_SPEAKER: ${SARVAM_TTS_SPEAKER:-}
+    restart: unless-stopped

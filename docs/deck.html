@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Naap pitch deck</title>
+<style>
+@page { size: 297mm 167mm; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #1b1d22; }
+.s { width: 297mm; height: 167mm; padding: 14mm 18mm; page-break-after: always; position: relative; background: #f4f5f0; overflow: hidden; }
+.s:last-child { page-break-after: auto; }
+.tape { position: absolute; left: 0; right: 0; top: 0; height: 6mm; background: repeating-linear-gradient(90deg, #2a2410 0 0.4mm, #f1c232 0.4mm 7mm); }
+h1 { font-size: 40pt; margin: 18mm 0 4mm; } h2 { font-size: 24pt; margin: 4mm 0 6mm; }
+p, li { font-size: 13.5pt; line-height: 1.45; } ul, ol { margin: 0; padding-left: 7mm; } li { margin-bottom: 2mm; }
+.k { font-size: 10pt; letter-spacing: .08em; text-transform: uppercase; color: #6e7480; margin-top: 6mm; }
+.big { display: flex; gap: 10mm; margin: 4mm 0 6mm; } .big div { flex: 1; } .big b { display: block; font-size: 30pt; } .big span { font-size: 11pt; color: #474c56; }
+.cols { display: flex; gap: 12mm; } .cols > div { flex: 1; }
+.src { position: absolute; bottom: 7mm; left: 18mm; right: 18mm; font-size: 8.5pt; color: #6e7480; }
+.q { font-family: Consolas, monospace; font-size: 12pt; background: #fff; border-left: 3px solid #2c7a4d; padding: 2mm 4mm; margin: 1.5mm 0; }
+</style></head><body>
+
+<section class="s"><div class="tape"></div>
+<h1>Naap</h1>
+<p style="font-size:20pt">A tailor takes a blouse order by voice while both hands hold the tape.</p>
+<p>Tape dono haath mein. Naap phone mein.</p>
+<p class="k">India Runs on Voice · Round 2 · Track 04: Small business</p>
+<p>Hindi and Hinglish speech in. Order, readback and WhatsApp slip out. Working prototype, runs with docker compose up.</p>
+</section>
+
+<section class="s"><div class="tape"></div>
+<h2>The problem</h2>
+<div class="big"><div><b>~11 million</b><span>custom tailors in India, the largest source of manufacturing jobs</span></div><div><b>8 million</b><span>of them are women (71%)</span></div><div><b>9 in 10</b><span>women tailors are self-employed and stitch from home</span></div><div><b>Rs 6,000</b><span>median monthly earnings of a self-employed tailor</span></div></div>
+<ul>
+<li>A blouse order needs about ten measurements, taken with both hands on the tape. The tailor puts the tape down after every number, or calls numbers out to a daughter who writes them.</li>
+<li>Digits get swapped (32 written as 23), design notes are forgotten, slips get lost, regular customers are measured again every visit.</li>
+<li>One wrong number means re-stitching and wasted cloth for someone earning Rs 6,000 a month. Tailor apps exist, but they are typed forms nobody can fill in mid-fitting.</li>
+</ul>
+<p class="src">Source: Data For India, "The rise of custom tailoring" and "Women in manufacturing" (analysis of PLFS 2025), checked 22 Nov 2026.</p>
+</section>
+
+<section class="s"><div class="tape"></div>
+<h2>The solution: the order is spoken, not written</h2>
+<div class="cols"><div>
+<div class="q">"Naya order, Sunita ji, blouse."</div>
+<div class="q">"Chest chautees, kamar saadhe ikattees, shoulder chaudah, baju gyarah, gala aage saat, peeche nau."</div>
+<div class="q">App: "Shoulder 40 suna. 14 toh nahi?"</div>
+<div class="q">"Peeche deep U, dori wala, maroon piping."</div>
+<div class="q">"Delivery shukravaar, advance teen sau."</div>
+<div class="q">"Theek hai, bhej do."</div>
+</div><div>
+<ul>
+<li>Numbers land on a blouse diagram as she speaks, in any order.</li>
+<li>The app asks only for what is missing, and questions a number that does not fit before it is saved.</li>
+<li>The whole order is read back so the customer hears every figure before the cloth is cut.</li>
+<li>The customer gets a slip on WhatsApp: measurements, design, date, advance and balance.</li>
+<li>"Order saintalees taiyaar" sends the ready message. "Purana naap nikalo, kamar ek inch badhao" repeats an order without re-measuring.</li>
+</ul></div></div>
+</section>
+
+<section class="s"><div class="tape"></div>
+<h2>Why voice is the only way in</h2>
+<ul>
+<li><b>Hands are busy.</b> Measuring already happens out loud; voice removes the writing step instead of adding a screen.</li>
+<li><b>The trade speaks its own language.</b> Gala, mohri, kamar, sawa, saadhe, paune: words typed forms do not have.</li>
+<li><b>Literacy is not required.</b> Nothing has to be read or typed during the fitting.</li>
+<li><b>The customer checks by listening.</b> Readback catches mistakes before the scissors, in the room, in Hindi.</li>
+<li><b>Never guess.</b> Hindi numbers that sound alike (chaudah 14 / chautees 34 / chalees 40) are checked against each measurement's range and confirmed by voice.</li>
+</ul>
+</section>
+
+<section class="s"><div class="tape"></div>
+<h2>What we built</h2>
+<div class="cols"><div><ul>
+<li>Web app, one screen, hands-free after one tap; runs with <b>docker compose up</b>, no keys needed.</li>
+<li>Rule-based Hindi/Hinglish parser: number words in Roman and Devanagari, digits, English, fractions; nine blouse fields; design tags; money; weekdays; phone digits including "double".</li>
+<li>Checks: field ranges, sound-alike numbers, kamar vs chest, change from the customer's last order.</li>
+<li>Order state machine: phone readback, missing fields, questions, design, delivery, full readback, slip, ready message, repeat order.</li>
+</ul></div><div><ul>
+<li>Speech: Chrome Web Speech (hi-IN) by default; Sarvam saaras:v4 speech-to-text and bulbul:v4-flash voice when a key is set, proxied by our server so keys never reach the browser.</li>
+<li>11 automated tests for the parser (npm test).</li>
+<li>Typed input and a demo script use the same parser, so judges can test without a mic.</li>
+</ul></div></div>
+</section>
+
+<section class="s"><div class="tape"></div>
+<h2>Market</h2>
+<ul>
+<li><b>Users:</b> nearly 11 million custom tailors, 8 million of them women, mostly working alone from home.</li>
+<li><b>Where we start:</b> Hindi-speaking states. Uttar Pradesh, Maharashtra, Bihar and Andhra Pradesh together hold over a third of India's custom tailors.</li>
+<li><b>Every tailor serves a steady stream of customers</b>, each of whom receives a Naap slip: the customer side grows with the tailor side.</li>
+<li><b>Model (to test in the pilot):</b> free core for every tailor; a small paid tier for automatic WhatsApp sending, reminders and more slip languages; later, a dated order book that can support a tailor's case to lenders and schemes.</li>
+</ul>
+<p class="src">Source: Data For India (PLFS 2025). Revenue model is a hypothesis, not a result.</p>
+</section>
+
+<section class="s"><div class="tape"></div>
+<h2>Third-party dependencies and their risks</h2>
+<ul>
+<li><b>Sarvam AI speech-to-text (saaras:v4):</b> about Rs 0.49 per minute of audio, Rs 100 free credit. A full order is about a minute of speech, so well under Rs 1 per order. Risk: price or model changes; we keep the browser engine as a fallback.</li>
+<li><b>Sarvam text-to-speech (bulbul:v4-flash):</b> charged per character. Risk: cost of long readbacks; mitigation: cache fixed prompts and numbers.</li>
+<li><b>Chrome Web Speech API:</b> free, but runs on Google's servers, needs internet and is unreliable in continuous mode on Android. Used as the no-key default.</li>
+<li><b>WhatsApp:</b> today a wa.me link the tailor taps (free). Automatic sending needs the WhatsApp Cloud API with approved templates per language. Risk: template approval and per-message charges.</li>
+<li><b>Biggest product risk:</b> sound-alike Hindi numbers in a noisy room could make voice slower than a pen. Mitigation: range checks, readback, earphone mic, and a pilot target that an order takes no longer than on paper.</li>
+</ul>
+<p class="src">Prices from Sarvam's pricing page as checked in Nov 2026; confirm before launch.</p>
+</section>
+
+<section class="s"><div class="tape"></div>
+<h2>Go-to-market</h2>
+<ol>
+<li><b>Pilot (8 weeks):</b> 30 tailors in Bhopal and Lucknow, two weeks on paper as baseline, 15 tailors on paper for comparison. Targets: alterations from measurement errors halved, an order no slower than on paper, "ready hua?" calls halved, 4 in 5 tailors still using it in week 8.</li>
+<li><b>Training batches:</b> tailoring is one of the biggest trades in PM Vishwakarma skill training, where most tailors trained are women. Naap fits into those sessions.</li>
+<li><b>Sewing-machine dealers and tailoring classes:</b> the places a new home tailor already visits.</li>
+<li><b>Every slip is a referral:</b> customers who receive a Naap slip carry it to other tailors.</li>
+<li><b>Languages:</b> add Marathi, Tamil and Bengali by configuration; the speech service already supports them.</li>
+</ol>
+</section>
+
+<section class="s"><div class="tape"></div>
+<h2>Thank you</h2>
+<p style="font-size:18pt">Naap: one task, done by voice, for the women who stitch India's blouses.</p>
+<p class="k">Code</p><p>github.com/DhruvBasia/naap-voice-tailor</p>
+<p class="k">Run</p><p>docker compose up, then open http://localhost:3000 in Chrome</p>
+</section>
+</body></html>
