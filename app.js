@@ -19,6 +19,7 @@
   let speaking = false;
   async function say(hi, roman) {
     S.lastPrompt = hi;
+    render();
     $('#appSays').textContent = roman || hi;
     speaking = true;
     setMicUI();
