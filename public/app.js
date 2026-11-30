@@ -271,6 +271,7 @@
       if (!r.measurements.length) return say('पहले "नया ऑर्डर, नाम, ब्लाउज़" बोलिए।', 'Pehle "Naya order, naam, blouse" boliye.');
       newOrder('Grahak');
       S.mode = 'measure';
+      setStatus(`Order ${S.order.no} shuru. Naap boliye, phir "Ho gaya".`);
     }
     // The phone number is optional: measurements or "nahi / baad mein" move straight to measuring
     if ((S.mode === 'phone' || S.mode === 'phoneConfirm') && (r.measurements.length || (S.mode === 'phone' && !r.phone && cmd && cmd.name === 'no') || /\b(baad|skip|later)\b/.test(r.tokens.join(' ')))) {

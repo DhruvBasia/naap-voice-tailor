@@ -414,6 +414,7 @@
     }
     const meas = extractMeasurements(tokens);
     result.measurements = meas.found;
+    if (meas.found.length) result.phone = null; // "chest 34 kamar 31" is measuring, not a phone number
     result.danglingField = meas.danglingField;
     if (!meas.found.length) {
       // a bare number answers the question just asked ("Armhole kitna?" -> "pandrah")
