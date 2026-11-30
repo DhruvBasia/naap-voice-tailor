@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="hi">
 <head>
 <meta charset="utf-8">
@@ -8,14 +8,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Naap">
 <meta name="description" content="Naap: a tailor takes a blouse order by voice while both hands hold the tape.">
-<title>Naap · blouse orders by voice</title>
+<title>Naap Â· blouse orders by voice</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="bar">
@@ -46,22 +46,22 @@
 
   <section class="talk" aria-live="polite">
     <div class="bubble app"><span class="who">Naap</span><p id="appSays">Mic chalu karke "Naya order, Sunita ji, blouse" boliye.</p></div>
-    <div class="bubble you"><span class="who">Suna</span><p id="heard">—</p></div>
+    <div class="bubble you"><span class="who">Suna</span><p id="heard">â€”</p></div>
     <button id="hint" class="hint" type="button"><span>Ab boliye</span><b id="hintText">"Naya order, Sunita ji, blouse"</b></button>
   </section>
 
   <section class="board" aria-label="Blouse measurements">
     <div class="board-head"><h2>Naap <span>inches</span></h2><span class="legend"><i class="dot saved"></i>Saved <i class="dot amber"></i>Check</span></div>
     <div class="grid">
-      <div class="box" data-field="shoulder"><span>Shoulder <i>शोल्डर</i></span><b>—</b></div>
-      <div class="box" data-field="chest"><span>Chest <i>चेस्ट</i></span><b>—</b></div>
-      <div class="box" data-field="waist"><span>Kamar <i>कमर</i></span><b>—</b></div>
-      <div class="box" data-field="length"><span>Lambai <i>लंबाई</i></span><b>—</b></div>
-      <div class="box" data-field="armhole"><span>Armhole <i>आर्महोल</i></span><b>—</b></div>
-      <div class="box" data-field="sleeveLength"><span>Baju <i>बाजू</i></span><b>—</b></div>
-      <div class="box" data-field="sleeveRound"><span>Mohri <i>मोहरी</i></span><b>—</b></div>
-      <div class="box" data-field="neckFront"><span>Gala aage <i>गला आगे</i></span><b>—</b></div>
-      <div class="box" data-field="neckBack"><span>Gala peeche <i>गला पीछे</i></span><b>—</b></div>
+      <div class="box" data-field="shoulder"><span>Shoulder <i>à¤¶à¥‹à¤²à¥à¤¡à¤°</i></span><b>â€”</b></div>
+      <div class="box" data-field="chest"><span>Chest <i>à¤šà¥‡à¤¸à¥à¤Ÿ</i></span><b>â€”</b></div>
+      <div class="box" data-field="waist"><span>Kamar <i>à¤•à¤®à¤°</i></span><b>â€”</b></div>
+      <div class="box" data-field="length"><span>Lambai <i>à¤²à¤‚à¤¬à¤¾à¤ˆ</i></span><b>â€”</b></div>
+      <div class="box" data-field="armhole"><span>Armhole <i>à¤†à¤°à¥à¤®à¤¹à¥‹à¤²</i></span><b>â€”</b></div>
+      <div class="box" data-field="sleeveLength"><span>Baju <i>à¤¬à¤¾à¤œà¥‚</i></span><b>â€”</b></div>
+      <div class="box" data-field="sleeveRound"><span>Mohri <i>à¤®à¥‹à¤¹à¤°à¥€</i></span><b>â€”</b></div>
+      <div class="box" data-field="neckFront"><span>Gala aage <i>à¤—à¤²à¤¾ à¤†à¤—à¥‡</i></span><b>â€”</b></div>
+      <div class="box" data-field="neckBack"><span>Gala peeche <i>à¤—à¤²à¤¾ à¤ªà¥€à¤›à¥‡</i></span><b>â€”</b></div>
     </div>
   </section>
 
@@ -80,8 +80,8 @@
     <details>
       <summary>Mic nahi hai? Likh kar ya demo se dekhiye</summary>
       <form id="typeForm"><input id="typeInput" placeholder="Jaise: chest chautees, kamar saadhe ikattees" aria-label="Type instead of speaking"><button type="submit">Bhejo</button></form>
-      <div class="more-actions"><button id="demoBtn" type="button" class="ghost">▶ Demo chalao</button><button id="resetBtn" type="button" class="ghost">Reset</button></div>
-      <p class="fine" id="engine">Speech: …</p>
+      <div class="more-actions"><button id="demoBtn" type="button" class="ghost">â–¶ Demo chalao</button><button id="resetBtn" type="button" class="ghost">Reset</button></div>
+      <p class="fine" id="engine">Speech: â€¦</p>
     </details>
     <details>
       <summary>Pichhle orders</summary>
@@ -98,7 +98,7 @@
   <span id="micLabel" class="mic-label">Mic chalu karein</span>
 </nav>
 
-<script src="parser.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="parser.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
