@@ -355,7 +355,8 @@
     }
   });
 
-  fetch('/api/config').then(r => r.json()).then(c => { config = c; $('#engine').textContent = c.sarvam ? 'Speech: Sarvam saaras:v4 + bulbul' : 'Speech: Chrome (hi-IN). Sarvam key not set'; }).catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  fetch('api/config').then(r => r.json()).then(c => { config = c; $('#engine').textContent = c.sarvam ? 'Speech: Sarvam saaras:v4 + bulbul' : 'Speech: Chrome (hi-IN). Sarvam key not set'; }).catch(() => {});
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   render();
   window.Naap = { handleUtterance, state: S };
