@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naap · blouse orders by voice</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><h1>Naap</h1><span class="sub">Tape dono haath mein. Naap phone mein.</span></div>
+  <div class="right"><span id="engine" class="muted">Speech: …</span><span id="taps" class="taps">Taps: 0</span></div>
+</header>
+<main>
+  <section class="top">
+    <div><div id="orderNo" class="order">Koi order nahi</div><div id="customer" class="muted"></div></div>
+    <button id="micBtn" class="mic" type="button">Mic chalu karein</button>
+  </section>
+
+  <section class="says">
+    <div><span class="lbl">App</span><span id="appSays">Mic chalu karke "Naya order, Sunita ji, blouse" boliye.</span></div>
+    <div><span class="lbl">Suna</span><span id="heard" class="muted">—</span></div>
+  </section>
+
+  <section class="blouse" aria-label="Blouse measurements">
+    <svg viewBox="0 0 300 220" class="outline" aria-hidden="true"><path d="M60 40 L110 20 Q150 55 190 20 L240 40 L285 95 L250 120 L225 95 L225 200 L75 200 L75 95 L50 120 L15 95 Z" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+    <div class="box" data-field="shoulder" style="left:44%;top:2%"><span>Shoulder</span><b>—</b></div>
+    <div class="box" data-field="neckFront" style="left:26%;top:22%"><span>Gala aage</span><b>—</b></div>
+    <div class="box" data-field="neckBack" style="left:60%;top:22%"><span>Gala peeche</span><b>—</b></div>
+    <div class="box" data-field="sleeveLength" style="left:2%;top:30%"><span>Baju</span><b>—</b></div>
+    <div class="box" data-field="sleeveRound" style="left:82%;top:30%"><span>Mohri</span><b>—</b></div>
+    <div class="box" data-field="chest" style="left:30%;top:46%"><span>Chest</span><b>—</b></div>
+    <div class="box" data-field="armhole" style="left:56%;top:46%"><span>Armhole</span><b>—</b></div>
+    <div class="box" data-field="waist" style="left:30%;top:70%"><span>Kamar</span><b>—</b></div>
+    <div class="box" data-field="length" style="left:56%;top:70%"><span>Lambai</span><b>—</b></div>
+  </section>
+
+  <section class="row"><div id="chips" class="chips"></div><div id="money" class="money"></div></section>
+
+  <section id="slip" class="slip" hidden>
+    <pre id="slipText"></pre>
+    <a id="slipLink" class="wa" href="#" target="_blank" rel="noopener">WhatsApp par bhejein</a>
+  </section>
+
+  <section class="row tools">
+    <form id="typeForm"><input id="typeInput" placeholder="Mic nahi hai? Yahan likhiye, jaise: chest chautees" aria-label="Type instead of speaking"><button type="submit">Bhejo</button></form>
+    <button id="demoBtn" type="button" class="ghost">Demo chalao</button>
+    <button id="resetBtn" type="button" class="ghost">Reset</button>
+  </section>
+
+  <section class="history"><h2>Pichhle orders</h2><ul id="history"></ul></section>
+</main>
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
