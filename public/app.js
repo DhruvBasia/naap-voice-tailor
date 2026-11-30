@@ -21,6 +21,7 @@
     S.lastPrompt = hi;
     $('#appSays').textContent = roman || hi;
     speaking = true;
+    setMicUI();
     pauseRecognition();
     try {
       if (config.sarvam) {
@@ -32,6 +33,7 @@
       } else await speakBrowser(hi);
     } catch { /* screen text is enough */ }
     speaking = false;
+    setMicUI();
     resumeRecognition();
   }
   function speakBrowser(text) {
@@ -63,7 +65,7 @@
   let recog = null, mediaRec = null, vadStop = null;
   function startListening() {
     S.listening = true; S.paused = false;
-    $('#micBtn').classList.add('on'); $('#micBtn').textContent = 'Sun rahi hoon…';
+    setMicUI();
     if (config.sarvam && navigator.mediaDevices) return startSarvamLoop();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { setStatus('Is browser mein awaaz nahi chalegi. Chrome kholiye, ya neeche likh kar dekhiye.'); return; }
@@ -84,7 +86,7 @@
   }
   function stopListening() {
     S.listening = false;
-    $('#micBtn').classList.remove('on'); $('#micBtn').textContent = 'Mic chalu karein';
+    setMicUI();
     if (recog) try { recog.stop(); } catch {}
     if (vadStop) vadStop();
   }
@@ -140,7 +142,7 @@
   function setField(field, value, opts) {
     const q = opts && opts.skipCheck ? null : P.checkValue(field, value, S.order, lastSetFor(S.order.customer));
     if (q) { S.order.pending[field] = value; S.questions.push(q); }
-    else { delete S.order.pending[field]; S.order.measurements[field] = value; S.lastField = field; chime(); }
+    else { delete S.order.pending[field]; S.order.measurements[field] = value; S.lastField = field; chime(); flash(field); }
     render();
   }
 
@@ -328,14 +330,59 @@
       el.classList.toggle('amber', p !== undefined);
       el.querySelector('b').textContent = v !== undefined ? v : (p !== undefined ? p + '?' : '—');
     });
-    $('#chips').innerHTML = o && o.design.length ? o.design.map(t => `<span class="chip">${t}</span>`).join('') : '<span class="muted">Design: abhi nahi</span>';
-    $('#money').textContent = o ? `Silai ₹${o.rate} · Advance ₹${o.advance} · Baaki ₹${o.rate - o.advance} · Delivery ${fmtDate(o.delivery)}` : '';
+    $('#chips').innerHTML = o && o.design.length ? o.design.map(t => `<span class="chip">${esc(t)}</span>`).join('') : '<span class="empty">Abhi koi design nahi</span>';
+    const stat = (label, value, cls) => `<div class="stat ${cls || ''}"><span>${label}</span><b>${value}</b></div>`;
+    $('#money').innerHTML = stat('Silai', o ? '₹' + o.rate : '—') + stat('Advance', o ? '₹' + o.advance : '—') + stat('Baaki', o ? '₹' + (o.rate - o.advance) : '—', 'due') + stat('Delivery', o && o.delivery ? fmtDate(o.delivery) : '—');
     $('#taps').textContent = `Taps: ${S.taps}`;
-    $('#history').innerHTML = db.orders.slice(-5).reverse().map(x => `<li><b>${x.no}</b> ${x.customer} · ${x.status}</li>`).join('') || '<li class="muted">Abhi koi order nahi</li>';
+    $('#count').textContent = o ? P.FIELDS.filter(f => o.measurements[f] !== undefined).length : 0;
+    const step = STEP[S.mode] !== undefined ? STEP[S.mode] : 0;
+    document.querySelectorAll('#steps li').forEach(li => { const n = +li.dataset.step; li.classList.toggle('done', n < step || (S.mode === 'sent' && n === 6)); li.classList.toggle('now', n === step && S.mode !== 'sent'); });
+    const h = hintFor();
+    $('#hintText').textContent = h.show;
+    $('#history').innerHTML = db.orders.slice(-5).reverse().map(x => `<li><span><b>${x.no}</b> · ${esc(x.customer)}</span><span class="tag">${x.status === 'ready' ? 'Taiyaar' : 'Slip bheji'}</span></li>`).join('') || '<li class="muted">Abhi koi order nahi</li>';
+  }
+
+  const STEP = { idle: 0, phone: 1, phoneConfirm: 1, measure: 2, missing: 2, questions: 2, design: 3, delivery: 4, readback: 5, sent: 6 };
+  const TYPICAL = { length: 'chaudah', chest: 'chautees', waist: 'saadhe ikattees', shoulder: 'chaudah', armhole: 'pandrah', sleeveLength: 'gyarah', sleeveRound: 'barah', neckFront: 'saat', neckBack: 'nau' };
+  function hintFor() {
+    const last = db.orders.length ? db.orders[db.orders.length - 1] : null;
+    switch (S.mode) {
+      case 'phone': return { show: '"98 76 54 32 10" (10 ank)', say: '98 76 54 32 10' };
+      case 'phoneConfirm': return { show: '"Haan" ya "Nahi"', say: 'haan' };
+      case 'measure': return { show: '"Chest chautees, kamar saadhe ikattees…" phir "Ho gaya"', say: 'Chest chautees, kamar saadhe ikattees, shoulder chalees, baju gyarah, gala aage saat, peeche nau, lambai chaudah' };
+      case 'missing': return { show: `Bas number, jaise "${TYPICAL[S.asked] || 'pandrah'}"`, say: TYPICAL[S.asked] || 'pandrah' };
+      case 'questions': return { show: '"Haan" ya sahi number, jaise "Nahi, chaudah"', say: 'haan' };
+      case 'design': return { show: '"Peeche deep U, dori wala, maroon piping"', say: 'Peeche deep U, dori wala, maroon piping, lining customer ki' };
+      case 'delivery': return { show: '"Delivery shukravaar, advance teen sau"', say: 'Delivery shukravaar, advance teen sau' };
+      case 'readback': return { show: '"Theek hai, bhej do"', say: 'Theek hai, bhej do' };
+      case 'sent': return last && last.status !== 'ready'
+        ? { show: `"Order ${last.no} taiyaar"`, say: `Order ${last.no} taiyaar` }
+        : { show: `"${last ? last.customer : 'Sunita'} ji ka purana naap nikalo, kamar ek inch badhao"`, say: `${last ? last.customer : 'Sunita'} ji ka purana naap nikalo, kamar ek inch badhao` };
+      default: return { show: '"Naya order, Sunita ji, blouse"', say: 'Naya order, Sunita ji, blouse' };
+    }
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+  function flash(field) {
+    const el = document.querySelector(`[data-field="${field}"]`);
+    if (!el) return;
+    el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 300);
+  }
+  function setMicUI() {
+    const b = $('#micBtn');
+    const live = S.listening && !S.paused;
+    b.classList.toggle('on', live && !speaking);
+    b.classList.toggle('speaking', speaking);
+    const label = speaking ? 'Naap bol rahi hai…' : live ? 'Sun rahi hoon · band karne ke liye dabaiye' : S.listening ? 'Ruki hui · "Chalo" boliye' : 'Mic chalu karein';
+    $('#micLabel').textContent = label;
+    b.setAttribute('aria-label', label);
+    const st = $('#status');
+    st.textContent = live ? 'Sun rahi hoon' : 'Mic band';
+    st.classList.toggle('live', live);
   }
 
   // ---------- Wire up ----------
-  document.addEventListener('pointerdown', e => { if (S.listening && !e.target.closest('#typeForm, #micBtn, #slipLink, #demoBtn')) S.taps++; render(); });
+  document.addEventListener('pointerdown', e => { if (S.listening && !e.target.closest('#typeForm, #micBtn, #slipLink, #demoBtn, #hint, details, .dock')) { S.taps++; render(); } });
+  $('#hint').addEventListener('click', () => handleUtterance(hintFor().say));
   $('#micBtn').addEventListener('click', () => S.listening ? stopListening() : startListening());
   $('#typeForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#typeInput').value; $('#typeInput').value = ''; handleUtterance(v); });
   $('#resetBtn').addEventListener('click', () => { if (window.confirm === undefined || true) { localStorage.removeItem('naap-db'); db = { nextOrderNo: 47, rate: 400, orders: [], customers: {} }; S.order = null; S.mode = 'idle'; $('#slip').hidden = true; render(); } });
