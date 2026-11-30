@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f1c232">
+<meta name="theme-color" content="#f2c230">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Naap">
@@ -12,52 +12,92 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div><h1>Naap</h1><span class="sub">Tape dono haath mein. Naap phone mein.</span></div>
-  <div class="right"><span id="engine" class="muted">Speech: …</span><span id="taps" class="taps">Taps: 0</span></div>
+<header class="bar">
+  <div class="brand">
+    <img src="icon.svg" alt="" width="36" height="36">
+    <div><h1>Naap</h1><p>Tape dono haath mein. Naap phone mein.</p></div>
+  </div>
+  <div class="bar-right">
+    <span id="status" class="status">Mic band</span>
+    <span id="taps" class="taps" title="Screen touches while the mic is on">Taps: 0</span>
+  </div>
 </header>
+<div class="tape-edge" aria-hidden="true"></div>
+
 <main>
-  <section class="top">
-    <div><div id="orderNo" class="order">Koi order nahi</div><div id="customer" class="muted"></div></div>
-    <button id="micBtn" class="mic" type="button">Mic chalu karein</button>
+  <section class="order-card">
+    <div class="order-head">
+      <div>
+        <div id="orderNo" class="order-no">Koi order nahi</div>
+        <div id="customer" class="customer"></div>
+      </div>
+      <div class="count"><b id="count">0</b><span>/9 naap</span></div>
+    </div>
+    <ol id="steps" class="steps" aria-label="Order steps">
+      <li data-step="0">Customer</li><li data-step="1">Number</li><li data-step="2">Naap</li><li data-step="3">Design</li><li data-step="4">Delivery</li><li data-step="5">Check</li><li data-step="6">Slip</li>
+    </ol>
   </section>
 
-  <section class="says">
-    <div><span class="lbl">App</span><span id="appSays">Mic chalu karke "Naya order, Sunita ji, blouse" boliye.</span></div>
-    <div><span class="lbl">Suna</span><span id="heard" class="muted">—</span></div>
+  <section class="talk" aria-live="polite">
+    <div class="bubble app"><span class="who">Naap</span><p id="appSays">Mic chalu karke "Naya order, Sunita ji, blouse" boliye.</p></div>
+    <div class="bubble you"><span class="who">Suna</span><p id="heard">—</p></div>
+    <button id="hint" class="hint" type="button"><span>Ab boliye</span><b id="hintText">"Naya order, Sunita ji, blouse"</b></button>
   </section>
 
-  <section class="blouse" aria-label="Blouse measurements">
-    <svg viewBox="0 0 300 220" class="outline" aria-hidden="true"><path d="M60 40 L110 20 Q150 55 190 20 L240 40 L285 95 L250 120 L225 95 L225 200 L75 200 L75 95 L50 120 L15 95 Z" fill="none" stroke="currentColor" stroke-width="3"/></svg>
-    <div class="box" data-field="shoulder" style="left:44%;top:2%"><span>Shoulder</span><b>—</b></div>
-    <div class="box" data-field="neckFront" style="left:26%;top:22%"><span>Gala aage</span><b>—</b></div>
-    <div class="box" data-field="neckBack" style="left:60%;top:22%"><span>Gala peeche</span><b>—</b></div>
-    <div class="box" data-field="sleeveLength" style="left:2%;top:30%"><span>Baju</span><b>—</b></div>
-    <div class="box" data-field="sleeveRound" style="left:82%;top:30%"><span>Mohri</span><b>—</b></div>
-    <div class="box" data-field="chest" style="left:30%;top:46%"><span>Chest</span><b>—</b></div>
-    <div class="box" data-field="armhole" style="left:56%;top:46%"><span>Armhole</span><b>—</b></div>
-    <div class="box" data-field="waist" style="left:30%;top:70%"><span>Kamar</span><b>—</b></div>
-    <div class="box" data-field="length" style="left:56%;top:70%"><span>Lambai</span><b>—</b></div>
+  <section class="board" aria-label="Blouse measurements">
+    <div class="board-head"><h2>Naap <span>inches</span></h2><span class="legend"><i class="dot saved"></i>Saved <i class="dot amber"></i>Check</span></div>
+    <div class="grid">
+      <div class="box" data-field="shoulder"><span>Shoulder <i>शोल्डर</i></span><b>—</b></div>
+      <div class="box" data-field="chest"><span>Chest <i>चेस्ट</i></span><b>—</b></div>
+      <div class="box" data-field="waist"><span>Kamar <i>कमर</i></span><b>—</b></div>
+      <div class="box" data-field="length"><span>Lambai <i>लंबाई</i></span><b>—</b></div>
+      <div class="box" data-field="armhole"><span>Armhole <i>आर्महोल</i></span><b>—</b></div>
+      <div class="box" data-field="sleeveLength"><span>Baju <i>बाजू</i></span><b>—</b></div>
+      <div class="box" data-field="sleeveRound"><span>Mohri <i>मोहरी</i></span><b>—</b></div>
+      <div class="box" data-field="neckFront"><span>Gala aage <i>गला आगे</i></span><b>—</b></div>
+      <div class="box" data-field="neckBack"><span>Gala peeche <i>गला पीछे</i></span><b>—</b></div>
+    </div>
   </section>
 
-  <section class="row"><div id="chips" class="chips"></div><div id="money" class="money"></div></section>
+  <section class="details">
+    <div><h2>Design</h2><div id="chips" class="chips"></div></div>
+    <div id="money" class="money"></div>
+  </section>
 
   <section id="slip" class="slip" hidden>
+    <div class="slip-top"><span>Customer slip</span><span class="ok">Ready to send</span></div>
     <pre id="slipText"></pre>
-    <a id="slipLink" class="wa" href="#" target="_blank" rel="noopener">WhatsApp par bhejein</a>
+    <a id="slipLink" class="wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.7s.7-1.9 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2Z"/></svg>WhatsApp par bhejein</a>
   </section>
 
-  <section class="row tools">
-    <form id="typeForm"><input id="typeInput" placeholder="Mic nahi hai? Yahan likhiye, jaise: chest chautees" aria-label="Type instead of speaking"><button type="submit">Bhejo</button></form>
-    <button id="demoBtn" type="button" class="ghost">Demo chalao</button>
-    <button id="resetBtn" type="button" class="ghost">Reset</button>
+  <section class="more">
+    <details>
+      <summary>Mic nahi hai? Likh kar ya demo se dekhiye</summary>
+      <form id="typeForm"><input id="typeInput" placeholder="Jaise: chest chautees, kamar saadhe ikattees" aria-label="Type instead of speaking"><button type="submit">Bhejo</button></form>
+      <div class="more-actions"><button id="demoBtn" type="button" class="ghost">▶ Demo chalao</button><button id="resetBtn" type="button" class="ghost">Reset</button></div>
+      <p class="fine" id="engine">Speech: …</p>
+    </details>
+    <details>
+      <summary>Pichhle orders</summary>
+      <ul id="history" class="history"></ul>
+    </details>
   </section>
-
-  <section class="history"><h2>Pichhle orders</h2><ul id="history"></ul></section>
 </main>
+
+<nav class="dock">
+  <button id="micBtn" class="mic" type="button" aria-label="Mic chalu karein">
+    <span class="ring" aria-hidden="true"></span>
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a.9.9 0 0 0-1.8 0 4.2 4.2 0 0 1-8.4 0 .9.9 0 0 0-1.8 0 6 6 0 0 0 5.1 5.9V20H9a.9.9 0 0 0 0 1.8h6A.9.9 0 0 0 15 20h-2.1v-2.6a6 6 0 0 0 5.1-5.9Z"/></svg>
+  </button>
+  <span id="micLabel" class="mic-label">Mic chalu karein</span>
+</nav>
+
 <script src="parser.js"></script>
 <script src="app.js"></script>
 </body>
